@@ -614,7 +614,7 @@ describe('favourites', () => {
 
   const addButton = () =>
     screen.queryByRole('button', {
-      name: 'Add Some Grant Name to favourites',
+      name: 'Save Some Grant Name',
     });
 
   describe('rendering', () => {
@@ -666,12 +666,10 @@ describe('favourites', () => {
       expect(document.querySelector('#add-favourite-form')).toBeNull();
     });
 
-    it('should show grants already in favourites as marked', () => {
+    it('should show grants already saved as saved', () => {
       renderPage({ isUserLoggedIn: true, favouriteGrantIds: ['grant123'] });
       expect(addButton()).not.toBeInTheDocument();
-      expect(
-        screen.getByText('Some Grant Name is in your favourites'),
-      ).toBeInTheDocument();
+      expect(screen.getByText('Saved')).toBeInTheDocument();
     });
 
     it('should confirm when a grant has been added', () => {
@@ -680,7 +678,7 @@ describe('favourites', () => {
         favouriteAddedGrantName: 'Some Grant Name',
       });
       expect(screen.getByRole('alert')).toHaveTextContent(
-        'Some Grant Name has been added to your favourites.',
+        'Some Grant Name has been saved.',
       );
     });
 
@@ -691,7 +689,7 @@ describe('favourites', () => {
       });
       expect(
         screen.getByText(
-          'Sorry, we could not add Some Grant Name to your favourites. Please try again later.',
+          'Sorry, we could not save Some Grant Name. Please try again later.',
         ),
       ).toBeInTheDocument();
     });

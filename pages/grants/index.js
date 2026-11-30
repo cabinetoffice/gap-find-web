@@ -160,14 +160,14 @@ const FavouriteBanner = ({ addedGrantName, errorGrantName }) => {
   if (errorGrantName)
     return (
       <ImportantBanner
-        heading={`Sorry, we could not add ${errorGrantName} to your favourites. Please try again later.`}
+        heading={`Sorry, we could not save ${errorGrantName}. Please try again later.`}
       />
     );
   if (addedGrantName)
     return (
       <ImportantBanner
         isSuccess
-        heading={`${addedGrantName} has been added to your favourites.`}
+        heading={`${addedGrantName} has been saved.`}
       />
     );
   return null;

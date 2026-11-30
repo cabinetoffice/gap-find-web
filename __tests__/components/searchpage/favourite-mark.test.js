@@ -20,8 +20,9 @@ describe('FavouriteMark', () => {
     );
 
     const button = screen.getByRole('button', {
-      name: 'Add Farming Fund to favourites',
+      name: 'Save Farming Fund',
     });
+    expect(button).toHaveTextContent('Save');
     expect(button).toHaveAttribute('type', 'submit');
     expect(button).toHaveAttribute('form', 'add-favourite-form');
     expect(button.form).toHaveAttribute('action', '/api/favourites/add');
@@ -30,8 +31,8 @@ describe('FavouriteMark', () => {
     expect(button).toHaveAttribute('value', 'grant123');
   });
 
-  it('should show the grant is already a favourite, without a button', () => {
-    render(
+  it('should show the grant is already saved, without a button', () => {
+    const { container } = render(
       <FavouriteMark
         grantId="grant123"
         grantName="Farming Fund"
@@ -40,9 +41,10 @@ describe('FavouriteMark', () => {
     );
 
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
+    expect(screen.getByText('Saved')).toBeInTheDocument();
     expect(
-      screen.getByText('Farming Fund is in your favourites'),
-    ).toBeInTheDocument();
+      container.querySelector('[data-cy="cyFavouriteAdded"]'),
+    ).toHaveTextContent('Farming Fund Saved');
   });
 
   it('should put the CSRF token in the favourite form, not the search form', () => {

@@ -26,15 +26,15 @@ const MarkIcon = () => (
     aria-hidden="true"
     focusable="false"
     xmlns="http://www.w3.org/2000/svg"
-    viewBox="0 0 24 32"
+    viewBox="0 0 24 24"
     className={styles.icon}
   >
-    <path d="M3 2h18v27l-9-6.5L3 29z" />
+    <path d="M12 20.5L4.2 12.7A4.6 4.6 0 0 1 10.7 6.2L12 7.5l1.3-1.3a4.6 4.6 0 0 1 6.5 6.5z" />
   </svg>
 );
 
 /**
- * The favourite mark beside a grant in search results. It submits the
+ * The "Save" mark beside a grant in search results. It submits the
  * FavouriteForm (by its id), so it works without JavaScript.
  */
 export const FavouriteMark = ({
@@ -46,13 +46,11 @@ export const FavouriteMark = ({
     return (
       <span
         className={`${styles.mark} ${styles.added}`}
-        title="In your favourites"
         data-cy="cyFavouriteAdded"
       >
         <MarkIcon />
-        <span className="govuk-visually-hidden">
-          {grantName} is in your favourites
-        </span>
+        <span className="govuk-visually-hidden">{grantName} </span>
+        <span>Saved</span>
       </span>
     );
   }
@@ -64,13 +62,11 @@ export const FavouriteMark = ({
       name="grantId"
       value={grantId}
       className={styles.mark}
-      title="Add to favourites"
       data-cy="cyAddToFavourites"
     >
       <MarkIcon />
-      <span className="govuk-visually-hidden">
-        Add {grantName} to favourites
-      </span>
+      <span>Save</span>
+      <span className="govuk-visually-hidden"> {grantName}</span>
     </button>
   );
 };
