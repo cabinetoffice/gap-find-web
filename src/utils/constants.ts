@@ -44,11 +44,14 @@ export const FAVOURITE_FORM_ID = 'add-favourite-form';
 
 export const favouriteRoutes = {
   add: '/api/favourites/add',
+  remove: '/api/favourites/remove',
 } as const;
 
 export const FAVOURITE_QUERY_PARAMS = {
   ADDED: 'favouriteAdded',
   ERROR: 'favouriteError',
+  REMOVED: 'favouriteRemoved',
+  REMOVE_ERROR: 'favouriteRemoveError',
 } as const;
 
 export const newsletterRoutes = {

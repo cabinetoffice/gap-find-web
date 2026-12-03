@@ -7,10 +7,11 @@ import {
   getFavouriteGrantIds,
   getFavouriteGrantIdsForRequest,
   getFavouriteUserFromRequest,
+  removeFavourite,
 } from './favourite-service';
 
 jest.mock('../utils/axios', () => ({
-  axios: { get: jest.fn(), post: jest.fn() },
+  axios: { get: jest.fn(), post: jest.fn(), delete: jest.fn() },
 }));
 jest.mock('../utils/jwt', () => ({ getJwtFromCookies: jest.fn() }));
 jest.mock('./user-service', () => ({ getVerifiedJwtFromCookies: jest.fn() }));
@@ -23,6 +24,7 @@ jest.mock('../utils/logger', () => ({
 
 const mockGet = axios.get as jest.Mock;
 const mockPost = axios.post as jest.Mock;
+const mockDelete = axios.delete as jest.Mock;
 const mockGetJwtFromCookies = getJwtFromCookies as jest.Mock;
 const mockGetVerifiedJwtFromCookies = getVerifiedJwtFromCookies as jest.Mock;
 
@@ -106,6 +108,29 @@ describe('favourite-service', () => {
         contentfulGrantId: 'grant-1',
       });
       expect(result).toStrictEqual({ id: 1 });
+    });
+  });
+
+  describe('removeFavourite', () => {
+    it('should delete the favourite from the backend', async () => {
+      mockDelete.mockResolvedValue({ status: 204 });
+
+      await removeFavourite({
+        sub: 'urn:user/sub',
+        contentfulGrantId: 'grant-1',
+      });
+
+      expect(mockDelete).toHaveBeenCalledWith(
+        'http://backend/favourites/users/urn%3Auser%2Fsub/grants/grant-1',
+      );
+    });
+
+    it('should fail when the backend fails', async () => {
+      mockDelete.mockRejectedValue(new Error('backend down'));
+
+      await expect(
+        removeFavourite({ sub: 'user-sub', contentfulGrantId: 'grant-1' }),
+      ).rejects.toThrow('backend down');
     });
   });
 

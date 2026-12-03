@@ -160,10 +160,12 @@ const isAuthenticatedPath = (pathname: string) =>
   );
 
 // The search page gets a CSRF token for its favourite form, and the
-// add favourite route checks it
-const csrfProtectedPaths = ['/grants', favouriteRoutes.add].map(
-  (path) => new URLPattern({ pathname: path }),
-);
+// add and remove favourite routes check it
+const csrfProtectedPaths = [
+  '/grants',
+  favouriteRoutes.add,
+  favouriteRoutes.remove,
+].map((path) => new URLPattern({ pathname: path }));
 
 const isCsrfProtectedPath = (pathname: string) =>
   ONE_LOGIN_ENABLED == 'true' &&

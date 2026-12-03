@@ -107,18 +107,23 @@ export async function getServerSideProps({ query, req, res }) {
   const favouriteGrantIds = favouritesEnabled
     ? await getFavouriteGrantIdsForRequest(req)
     : [];
-  const favouriteAddedGrantName = favouritesEnabled
-    ? findGrantNameById(
-        searchResult.parsedElasticResults,
-        query[FAVOURITE_QUERY_PARAMS.ADDED],
-      )
-    : null;
-  const favouriteErrorGrantName = favouritesEnabled
-    ? findGrantNameById(
-        searchResult.parsedElasticResults,
-        query[FAVOURITE_QUERY_PARAMS.ERROR],
-      )
-    : null;
+  // The name of the grant a favourite result in the address refers to
+  const findFavouriteResultGrantName = (param) =>
+    favouritesEnabled
+      ? findGrantNameById(searchResult.parsedElasticResults, query[param])
+      : null;
+  const favouriteAddedGrantName = findFavouriteResultGrantName(
+    FAVOURITE_QUERY_PARAMS.ADDED,
+  );
+  const favouriteErrorGrantName = findFavouriteResultGrantName(
+    FAVOURITE_QUERY_PARAMS.ERROR,
+  );
+  const favouriteRemovedGrantName = findFavouriteResultGrantName(
+    FAVOURITE_QUERY_PARAMS.REMOVED,
+  );
+  const favouriteRemoveErrorGrantName = findFavouriteResultGrantName(
+    FAVOURITE_QUERY_PARAMS.REMOVE_ERROR,
+  );
 
   const titleContent = buildTitleContent(
     filterObjFromQuery,
@@ -150,17 +155,30 @@ export async function getServerSideProps({ query, req, res }) {
       favouriteGrantIds,
       favouriteAddedGrantName,
       favouriteErrorGrantName,
+      favouriteRemovedGrantName,
+      favouriteRemoveErrorGrantName,
       favouritesEnabled,
       csrfToken: favouritesEnabled ? getCsrfToken(res) : null,
     },
   };
 }
 
-const FavouriteBanner = ({ addedGrantName, errorGrantName }) => {
+const FavouriteBanner = ({
+  addedGrantName,
+  errorGrantName,
+  removedGrantName,
+  removeErrorGrantName,
+}) => {
   if (errorGrantName)
     return (
       <ImportantBanner
         heading={`Sorry, we could not save ${errorGrantName}. Please try again later.`}
+      />
+    );
+  if (removeErrorGrantName)
+    return (
+      <ImportantBanner
+        heading={`Sorry, we could not remove ${removeErrorGrantName} from your favourites. Please try again later.`}
       />
     );
   if (addedGrantName)
@@ -168,6 +186,13 @@ const FavouriteBanner = ({ addedGrantName, errorGrantName }) => {
       <ImportantBanner
         isSuccess
         heading={`${addedGrantName} has been saved.`}
+      />
+    );
+  if (removedGrantName)
+    return (
+      <ImportantBanner
+        isSuccess
+        heading={`${removedGrantName} has been removed from your favourites.`}
       />
     );
   return null;
@@ -188,6 +213,8 @@ const BrowseByCategory = ({
   favouriteGrantIds = [],
   favouriteAddedGrantName = null,
   favouriteErrorGrantName = null,
+  favouriteRemovedGrantName = null,
+  favouriteRemoveErrorGrantName = null,
   favouritesEnabled = false,
   csrfToken = null,
 }) => {
@@ -252,6 +279,8 @@ const BrowseByCategory = ({
         <FavouriteBanner
           addedGrantName={favouriteAddedGrantName}
           errorGrantName={favouriteErrorGrantName}
+          removedGrantName={favouriteRemovedGrantName}
+          removeErrorGrantName={favouriteRemoveErrorGrantName}
         />
         <ErrorBanner errors={errors} />
         <form action="/grants" method="GET">

@@ -415,6 +415,8 @@ describe('getServerSideProps', () => {
       favouriteGrantIds: [],
       favouriteAddedGrantName: null,
       favouriteErrorGrantName: null,
+      favouriteRemovedGrantName: null,
+      favouriteRemoveErrorGrantName: null,
       favouritesEnabled: false,
       csrfToken: null,
     },
@@ -666,10 +668,14 @@ describe('favourites', () => {
       expect(document.querySelector('#add-favourite-form')).toBeNull();
     });
 
-    it('should show grants already saved as saved', () => {
+    it('should show grants already saved with a Saved button that removes them', () => {
       renderPage({ isUserLoggedIn: true, favouriteGrantIds: ['grant123'] });
       expect(addButton()).not.toBeInTheDocument();
-      expect(screen.getByText('Saved')).toBeInTheDocument();
+      expect(
+        screen.getByRole('button', {
+          name: /^Saved ?: remove Some Grant Name from favourites$/,
+        }),
+      ).toHaveAttribute('formaction', '/api/favourites/remove');
     });
 
     it('should confirm when a grant has been added', () => {
@@ -690,6 +696,28 @@ describe('favourites', () => {
       expect(
         screen.getByText(
           'Sorry, we could not save Some Grant Name. Please try again later.',
+        ),
+      ).toBeInTheDocument();
+    });
+
+    it('should confirm when a grant has been removed', () => {
+      renderPage({
+        isUserLoggedIn: true,
+        favouriteRemovedGrantName: 'Some Grant Name',
+      });
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Some Grant Name has been removed from your favourites.',
+      );
+    });
+
+    it('should show an error when a grant could not be removed', () => {
+      renderPage({
+        isUserLoggedIn: true,
+        favouriteRemoveErrorGrantName: 'Some Grant Name',
+      });
+      expect(
+        screen.getByText(
+          'Sorry, we could not remove Some Grant Name from your favourites. Please try again later.',
         ),
       ).toBeInTheDocument();
     });
@@ -811,6 +839,29 @@ describe('favourites', () => {
       });
 
       expect(result.props.favouriteAddedGrantName).toBeNull();
+    });
+
+    it('should return the name of the grant just removed', async () => {
+      const result = await getServerSideProps({
+        query: { favouriteRemoved: 'grant123' },
+        req,
+      });
+
+      expect(result.props.favouriteRemovedGrantName).toBe('Some Grant Name');
+      expect(result.props.favouriteRemoveErrorGrantName).toBeNull();
+      expect(result.props.favouriteAddedGrantName).toBeNull();
+    });
+
+    it('should return the name of the grant that could not be removed', async () => {
+      const result = await getServerSideProps({
+        query: { favouriteRemoveError: 'grant123' },
+        req,
+      });
+
+      expect(result.props.favouriteRemoveErrorGrantName).toBe(
+        'Some Grant Name',
+      );
+      expect(result.props.favouriteRemovedGrantName).toBeNull();
     });
   });
 });

@@ -86,6 +86,34 @@ describe('Middleware CSRF protection', () => {
     expect(res.headers.get('Location')).toBe(`${HOST}/grants`);
   });
 
+  it('should reject a remove favourite request with no token', async () => {
+    const res = await middleware(
+      new NextRequest(`${HOST}/api/favourites/remove`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ grantId: 'grant123' }),
+      }),
+    );
+
+    expect(res.status).toBe(303);
+    expect(res.headers.get('Location')).toBe(`${HOST}/grants`);
+  });
+
+  it('should let a remove favourite request with a valid token through', async () => {
+    const token = utoa(await createToken(secret, 8));
+
+    const res = await middleware(
+      new NextRequest(`${HOST}/api/favourites/remove`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/x-www-form-urlencoded' },
+        body: new URLSearchParams({ _csrf: token, grantId: 'grant123' }),
+      }),
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.headers.get('Location')).toBeNull();
+  });
+
   it('should reject an add favourite request with a token from another secret', async () => {
     const token = utoa(await createToken(createSecret(32), 8));
 

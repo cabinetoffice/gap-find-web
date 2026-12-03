@@ -32,20 +32,29 @@ describe('FavouriteMark', () => {
     expect(button).toHaveAttribute('value', 'grant123');
   });
 
-  it('should show the grant is already saved, without a button', () => {
-    const { container } = render(
-      <FavouriteMark
-        grantId="grant123"
-        grantName="Farming Fund"
-        isFavourite={true}
-      />,
+  it('should show a saved grant as a Saved button that removes it', () => {
+    render(
+      <>
+        <FavouriteMark
+          grantId="grant123"
+          grantName="Farming Fund"
+          isFavourite={true}
+        />
+        <FavouriteForm csrfToken="token-123" />
+      </>,
     );
 
-    expect(screen.queryByRole('button')).not.toBeInTheDocument();
-    expect(screen.getByText('Saved')).toBeInTheDocument();
-    expect(
-      container.querySelector('[data-cy="cyFavouriteAdded"]'),
-    ).toHaveTextContent('Farming Fund Saved');
+    const button = screen.getByRole('button', {
+      // jsdom puts a space before the visually hidden text; browsers do not
+      name: /^Saved ?: remove Farming Fund from favourites$/,
+    });
+    expect(button).toHaveTextContent(/^Saved/);
+    expect(button).toHaveAttribute('type', 'submit');
+    expect(button).toHaveAttribute('form', 'add-favourite-form');
+    expect(button).toHaveAttribute('formaction', '/api/favourites/remove');
+    expect(button.form).toHaveAttribute('method', 'post');
+    expect(button).toHaveAttribute('name', 'grantId');
+    expect(button).toHaveAttribute('value', 'grant123');
   });
 
   it('should put the CSRF token in the favourite form, not the search form', () => {

@@ -34,8 +34,9 @@ const MarkIcon = () => (
 );
 
 /**
- * The "Save this grant" mark beside a grant in search results. It submits the
- * FavouriteForm (by its id), so it works without JavaScript.
+ * The "Save this grant" / "Saved" mark beside a grant in search results.
+ * Both submit the FavouriteForm (by its id), so they work without JavaScript:
+ * "Save this grant" adds the grant, and "Saved" removes it again.
  */
 export const FavouriteMark = ({
   grantId,
@@ -44,14 +45,23 @@ export const FavouriteMark = ({
 }: FavouriteMarkProps) => {
   if (isFavourite) {
     return (
-      <span
+      <button
+        type="submit"
+        form={FAVOURITE_FORM_ID}
+        formAction={favouriteRoutes.remove}
+        name="grantId"
+        value={grantId}
         className={`${styles.mark} ${styles.added}`}
         data-cy="cyFavouriteAdded"
       >
         <MarkIcon />
-        <span className="govuk-visually-hidden">{grantName} </span>
-        <span>Saved</span>
-      </span>
+        <span>
+          Saved
+          <span className="govuk-visually-hidden">
+            : remove {grantName} from favourites
+          </span>
+        </span>
+      </button>
     );
   }
 

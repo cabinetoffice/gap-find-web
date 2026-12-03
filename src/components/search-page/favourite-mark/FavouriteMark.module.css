@@ -46,11 +46,7 @@ button.mark:focus {
   text-decoration: none;
 }
 
-.added {
-  color: #0b0c0c;
-  cursor: default;
-}
-
+/* Saved: blue text like "Save this grant" (it is a button too), red heart */
 .added .icon {
   fill: #d4351c;
   stroke: #d4351c;

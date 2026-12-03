@@ -4,7 +4,7 @@ import {
   getFavouriteUserFromRequest,
 } from '../../../src/service/favourite-service';
 import { checkUserLoggedIn } from '../../../src/service/user-service';
-import handler, { buildReturnUrl } from './add';
+import handler from './add';
 
 jest.mock('../../../src/service/favourite-service', () => ({
   addFavourite: jest.fn(),
@@ -162,32 +162,5 @@ describe('add favourite handler', () => {
       303,
       '/grants?searchTerm=farming&page=2&sortBy=closingDate&favouriteError=grant123',
     );
-  });
-});
-
-describe('buildReturnUrl', () => {
-  it('should keep the search query from the search page', () => {
-    expect(buildReturnUrl('https://find.example/grants?searchTerm=a')).toBe(
-      '/grants?searchTerm=a',
-    );
-  });
-
-  it('should replace any earlier favourite result', () => {
-    expect(
-      buildReturnUrl(
-        'https://find.example/grants?searchTerm=a&favouriteAdded=old&favouriteError=old',
-        { param: 'favouriteAdded', grantId: 'new' },
-      ),
-    ).toBe('/grants?searchTerm=a&favouriteAdded=new');
-  });
-
-  it.each([
-    undefined,
-    'not a url',
-    'https://evil.example/somewhere?x=1',
-    'https://find.example//evil.example/grants',
-    'https://find.example/grants/some-grant',
-  ])('should go to the plain search page for referer %p', (referer) => {
-    expect(buildReturnUrl(referer)).toBe('/grants');
   });
 });

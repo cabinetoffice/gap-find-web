@@ -10,7 +10,7 @@ type Favourite = {
   createdAt: string;
 };
 
-type FavouriteUser = {
+export type FavouriteUser = {
   jwt: string;
   sub: string;
   email: string;
@@ -56,6 +56,20 @@ export const addFavourite = async ({
     contentfulGrantId,
   });
   return response.data;
+};
+
+export const removeFavourite = async ({
+  sub,
+  contentfulGrantId,
+}: {
+  sub: string;
+  contentfulGrantId: string;
+}): Promise<void> => {
+  await axios.delete(
+    `${favouritesUrl()}/users/${encodeURIComponent(
+      sub,
+    )}/grants/${encodeURIComponent(contentfulGrantId)}`,
+  );
 };
 
 export const getFavouriteGrantIds = async (sub: string): Promise<string[]> => {
