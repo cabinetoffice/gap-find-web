@@ -96,12 +96,8 @@ describe('SearchResultCard', () => {
 
     it('should not show the mark by default', () => {
       renderWithRouter(<SearchResultCard item={itemWithId} />);
-      expect(
-        screen.queryByRole('button', { name: /favourites/ }),
-      ).not.toBeInTheDocument();
-      expect(
-        screen.queryByText(/is in your favourites/),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByRole('button')).not.toBeInTheDocument();
+      expect(screen.queryByText('Saved')).not.toBeInTheDocument();
     });
 
     it('should show the add button when the user can favourite', () => {
@@ -109,17 +105,15 @@ describe('SearchResultCard', () => {
         <SearchResultCard item={itemWithId} canFavourite isFavourite={false} />,
       );
       expect(
-        screen.getByRole('button', { name: 'Add Test Name to favourites' }),
+        screen.getByRole('button', { name: 'Save Test Name' }),
       ).toHaveAttribute('value', 'grant123');
     });
 
-    it('should show the grant is a favourite when already added', () => {
+    it('should show the grant is saved when already added', () => {
       renderWithRouter(
         <SearchResultCard item={itemWithId} canFavourite isFavourite />,
       );
-      expect(
-        screen.getByText('Test Name is in your favourites'),
-      ).toBeInTheDocument();
+      expect(screen.getByText('Saved')).toBeInTheDocument();
       expect(screen.queryByRole('button')).not.toBeInTheDocument();
     });
 
