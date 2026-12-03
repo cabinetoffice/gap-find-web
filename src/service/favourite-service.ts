@@ -2,6 +2,7 @@ import { GetServerSidePropsContext, NextApiRequest } from 'next';
 import { axios } from '../utils/axios';
 import { getJwtFromCookies } from '../utils/jwt';
 import { logger } from '../utils/logger';
+import { getVerifiedJwtFromCookies } from './user-service';
 
 type Favourite = {
   id: number;
@@ -66,7 +67,8 @@ export const getFavouriteGrantIds = async (sub: string): Promise<string[]> => {
 
 /**
  * Grant IDs the logged-in user has favourited. Returns an empty list when
- * nobody is logged in, or if the lookup fails, so search still works.
+ * nobody is logged in, when user-service does not confirm the user token,
+ * or if the lookup fails, so search still works.
  */
 export const getFavouriteGrantIdsForRequest = async (
   req?: Request,
@@ -75,6 +77,11 @@ export const getFavouriteGrantIdsForRequest = async (
   if (!user) return [];
 
   try {
+    // The cookie is only decoded above, so check it is genuine before
+    // using its sub, or a made-up token could show someone else's favourites
+    const verifiedJwt = await getVerifiedJwtFromCookies(req);
+    if (!verifiedJwt) return [];
+
     return await getFavouriteGrantIds(user.sub);
   } catch (error) {
     logger.error(

@@ -1,5 +1,7 @@
 import { axios } from '../utils/axios';
 import { getJwtFromCookies } from '../utils/jwt';
+import { logger } from '../utils/logger';
+import { getVerifiedJwtFromCookies } from './user-service';
 import {
   addFavourite,
   getFavouriteGrantIds,
@@ -11,6 +13,7 @@ jest.mock('../utils/axios', () => ({
   axios: { get: jest.fn(), post: jest.fn() },
 }));
 jest.mock('../utils/jwt', () => ({ getJwtFromCookies: jest.fn() }));
+jest.mock('./user-service', () => ({ getVerifiedJwtFromCookies: jest.fn() }));
 jest.mock('../utils/logger', () => ({
   logger: {
     error: jest.fn(),
@@ -21,6 +24,7 @@ jest.mock('../utils/logger', () => ({
 const mockGet = axios.get as jest.Mock;
 const mockPost = axios.post as jest.Mock;
 const mockGetJwtFromCookies = getJwtFromCookies as jest.Mock;
+const mockGetVerifiedJwtFromCookies = getVerifiedJwtFromCookies as jest.Mock;
 
 const req = { cookies: {}, headers: {} } as never;
 
@@ -35,6 +39,10 @@ describe('favourite-service', () => {
       ONE_LOGIN_ENABLED: 'true',
     };
     mockGetJwtFromCookies.mockReturnValue({
+      jwt: 'user-jwt',
+      jwtPayload: { sub: 'user-sub', email: 'test@test.com' },
+    });
+    mockGetVerifiedJwtFromCookies.mockResolvedValue({
       jwt: 'user-jwt',
       jwtPayload: { sub: 'user-sub', email: 'test@test.com' },
     });
@@ -122,6 +130,7 @@ describe('favourite-service', () => {
 
       const result = await getFavouriteGrantIdsForRequest(req);
 
+      expect(mockGetVerifiedJwtFromCookies).toHaveBeenCalledWith(req);
       expect(mockGet).toHaveBeenCalledWith(
         'http://backend/favourites/users/user-sub',
       );
@@ -133,7 +142,29 @@ describe('favourite-service', () => {
 
       const result = await getFavouriteGrantIdsForRequest(req);
 
+      expect(mockGetVerifiedJwtFromCookies).not.toHaveBeenCalled();
       expect(mockGet).not.toHaveBeenCalled();
+      expect(result).toStrictEqual([]);
+    });
+
+    it('should return an empty list when user-service does not confirm the token', async () => {
+      mockGetVerifiedJwtFromCookies.mockResolvedValue(null);
+
+      const result = await getFavouriteGrantIdsForRequest(req);
+
+      expect(mockGet).not.toHaveBeenCalled();
+      expect(result).toStrictEqual([]);
+    });
+
+    it('should return an empty list when user-service fails', async () => {
+      mockGetVerifiedJwtFromCookies.mockRejectedValue(
+        new Error('user-service down'),
+      );
+
+      const result = await getFavouriteGrantIdsForRequest(req);
+
+      expect(mockGet).not.toHaveBeenCalled();
+      expect(logger.error).toHaveBeenCalled();
       expect(result).toStrictEqual([]);
     });
 
