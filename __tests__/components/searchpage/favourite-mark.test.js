@@ -20,9 +20,10 @@ describe('FavouriteMark', () => {
     );
 
     const button = screen.getByRole('button', {
-      name: 'Save Farming Fund',
+      // jsdom puts a space before the visually hidden text; browsers do not
+      name: /^Save this grant ?: Farming Fund$/,
     });
-    expect(button).toHaveTextContent('Save');
+    expect(button).toHaveTextContent('Save this grant');
     expect(button).toHaveAttribute('type', 'submit');
     expect(button).toHaveAttribute('form', 'add-favourite-form');
     expect(button.form).toHaveAttribute('action', '/api/favourites/add');

@@ -34,7 +34,7 @@ const MarkIcon = () => (
 );
 
 /**
- * The "Save" mark beside a grant in search results. It submits the
+ * The "Save this grant" mark beside a grant in search results. It submits the
  * FavouriteForm (by its id), so it works without JavaScript.
  */
 export const FavouriteMark = ({
@@ -65,8 +65,10 @@ export const FavouriteMark = ({
       data-cy="cyAddToFavourites"
     >
       <MarkIcon />
-      <span>Save</span>
-      <span className="govuk-visually-hidden"> {grantName}</span>
+      <span>
+        Save this grant
+        <span className="govuk-visually-hidden">: {grantName}</span>
+      </span>
     </button>
   );
 };

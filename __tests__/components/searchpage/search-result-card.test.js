@@ -105,7 +105,7 @@ describe('SearchResultCard', () => {
         <SearchResultCard item={itemWithId} canFavourite isFavourite={false} />,
       );
       expect(
-        screen.getByRole('button', { name: 'Save Test Name' }),
+        screen.getByRole('button', { name: /^Save this grant ?: Test Name$/ }),
       ).toHaveAttribute('value', 'grant123');
     });
 

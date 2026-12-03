@@ -614,7 +614,7 @@ describe('favourites', () => {
 
   const addButton = () =>
     screen.queryByRole('button', {
-      name: 'Save Some Grant Name',
+      name: /^Save this grant ?: Some Grant Name$/,
     });
 
   describe('rendering', () => {
