@@ -1,0 +1,53 @@
+.mark {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  color: #1d70b8;
+  font-family: inherit;
+  font-size: 1.1875rem;
+  line-height: 1.3157894737;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+@media (max-width: 40.0525em) {
+  .mark {
+    font-size: 1rem;
+    line-height: 1.25;
+  }
+}
+
+.icon {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  fill: #ffffff;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+button.mark:hover {
+  color: #003078;
+  text-decoration: underline;
+}
+
+button.mark:focus {
+  outline: 3px solid transparent;
+  background-color: #ffdd00;
+  box-shadow: 0 4px #0b0c0c;
+  color: #0b0c0c;
+  text-decoration: none;
+}
+
+/* Saved: blue text like "Save this grant" (it is a button too), red heart */
+.added .icon {
+  fill: #d4351c;
+  stroke: #d4351c;
+}
